@@ -47,14 +47,14 @@ final class Meter: NSView {
     func show(_ values: [Double], total: Double) {
         if style == .perBar { bars = values }
         self.total = total
-        toolTip = "\(title) %\(Int((total * 100).rounded()))" + (clickable ? "\nEn çok kullananları görmek için tıkla" : "")
+        toolTip = "\(title) \(percent(total))" + (clickable ? L("\nEn çok kullananları görmek için tıkla", "\nClick to see the top users") : "")
         needsDisplay = true
     }
 
     override func draw(_ dirty: NSRect) {
         let font = Self.titleFont
         let name = NSAttributedString(string: title, attributes: [.font: font, .foregroundColor: Palette.dim])
-        let value = NSAttributedString(string: "%\(Int((total * 100).rounded()))",
+        let value = NSAttributedString(string: percent(total),
                                        attributes: [.font: font, .foregroundColor: NSColor.white])
         name.draw(at: NSPoint(x: 0, y: bounds.height - Self.titleY))
         value.draw(at: NSPoint(x: bounds.width - value.size().width, y: bounds.height - Self.titleY))
@@ -199,7 +199,7 @@ final class IconButton: NSButton {
         contentTintColor = .white // yalnızca şablon simgeleri etkiler
         isBordered = false
         imagePosition = .imageOnly
-        toolTip = "\(icon.name)\n⌘ ile sürükleyerek sırala"
+        toolTip = icon.name + L("\n⌘ ile sürükleyerek sırala", "\n⌘-drag to reorder")
         setAccessibilityLabel(icon.name)
     }
     required init?(coder: NSCoder) { fatalError() }

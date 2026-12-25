@@ -4,8 +4,6 @@ import ServiceManagement
 /// Testler için ev klasörü değiştirilebilir.
 let home = ProcessInfo.processInfo.environment["MACCLEAN_HOME"] ?? NSHomeDirectory()
 
-func bytes(_ n: Int64) -> String { ByteCountFormatter.string(fromByteCount: n, countStyle: .file) }
-
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var notch: NotchController?
 
@@ -22,7 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func makeMenu() -> NSMenu {
         let menu = NSMenu()
-        let login = menu.addItem(withTitle: "Girişte Başlat", action: #selector(toggleLogin), keyEquivalent: "")
+        let login = menu.addItem(withTitle: L("Girişte Başlat", "Open at Login"), action: #selector(toggleLogin), keyEquivalent: "")
         login.target = self
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         let ignored = SmartClean.ignored
@@ -30,14 +28,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let sub = NSMenu()
             for path in ignored {
                 let name = ((path as NSString).lastPathComponent as NSString).deletingPathExtension
-                let item = sub.addItem(withTitle: "\(name): yeniden öner", action: #selector(suggestAgain), keyEquivalent: "")
+                let item = sub.addItem(withTitle: L("\(name): yeniden öner", "Suggest \(name) again"), action: #selector(suggestAgain), keyEquivalent: "")
                 item.target = self
                 item.representedObject = path
             }
-            menu.addItem(withTitle: "Önerilmeyenler", action: nil, keyEquivalent: "").submenu = sub
+            menu.addItem(withTitle: L("Önerilmeyenler", "Not Suggested"), action: nil, keyEquivalent: "").submenu = sub
         }
         menu.addItem(.separator())
-        menu.addItem(withTitle: "MacClean'den Çık", action: #selector(NSApplication.terminate), keyEquivalent: "q")
+        menu.addItem(withTitle: L("MacClean'den Çık", "Quit MacClean"), action: #selector(NSApplication.terminate), keyEquivalent: "q")
         return menu
     }
 

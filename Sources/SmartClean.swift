@@ -51,6 +51,7 @@ enum SmartClean {
     }
 
     static func ago(_ t: TimeInterval) -> String {
-        t >= 3600 ? "\(Int(t / 3600)) saattir kullanılmıyor" : "\(max(1, Int(t / 60))) dakikadır kullanılmıyor"
+        t >= 3600 ? L("\(Int(t / 3600)) saattir kullanılmıyor", "Unused for \(Int(t / 3600)) h")
+            : L("\(max(1, Int(t / 60))) dakikadır kullanılmıyor", "Unused for \(max(1, Int(t / 60))) min")
     }
 }

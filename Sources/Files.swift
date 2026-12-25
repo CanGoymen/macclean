@@ -11,8 +11,8 @@ func moveToTrash(_ urls: [URL], done: @escaping ([URL], Error?) -> Void) {
     let allowed = urls.filter { !isProtected($0, home: home) }
     guard !allowed.isEmpty else {
         return done([], NSError(domain: "MacClean", code: 1, userInfo: [
-            NSLocalizedDescriptionKey: "Bu öğe korunuyor, çöpe taşınmadı.",
-            NSLocalizedRecoverySuggestionErrorKey: "Sistem klasörleri ve Belgeler, İndirilenler gibi ana klasörler taşınmaz."]))
+            NSLocalizedDescriptionKey: L("Bu öğe korunuyor, çöpe taşınmadı.", "This item is protected and was not moved."),
+            NSLocalizedRecoverySuggestionErrorKey: L("Sistem klasörleri ve Belgeler, İndirilenler gibi ana klasörler taşınmaz.", "System folders and main folders such as Documents and Downloads stay where they are.")]))
     }
     NSWorkspace.shared.recycle(allowed) { moved, error in
         DispatchQueue.main.async { done(Array(moved.keys), error) }
@@ -30,11 +30,11 @@ final class FilesView: ListPanel {
 
     init(origin: NSPoint, width: CGFloat, menu: @escaping () -> NSMenu) {
         super.init(origin: origin, width: width, menu: menu,
-                   drop: DropZone("Çöpe atmak için buraya sürükle", type: .fileURL))
-        pill.title = "Hesaplanıyor…"
+                   drop: DropZone(L("Çöpe atmak için buraya sürükle", "Drag here to move to Trash"), type: .fileURL))
+        pill.title = L("Hesaplanıyor…", "Calculating…")
         pill.isEnabled = false
-        pill.toolTip = "Uygulama önbellekleri ve Xcode DerivedData. Açık uygulamalara dokunulmaz."
-        status.stringValue = "En büyük dosyalar"
+        pill.toolTip = L("Uygulama önbellekleri ve Xcode DerivedData. Açık uygulamalara dokunulmaz.", "App caches and Xcode DerivedData. Running apps are left alone.")
+        status.stringValue = L("En büyük dosyalar", "Largest files")
         drop.onDrop = { [weak self] in self?.trash(droppedURLs($0)) }
         table.setDraggingSourceOperationMask([.copy, .delete], forLocal: false)
         measure()
@@ -55,7 +55,7 @@ final class FilesView: ListPanel {
             let size = cleaner.size(cleaner.targets(running: apps))
             DispatchQueue.main.async {
                 let worth = size >= 1_000_000
-                self?.pill.title = worth ? "Temizle · \(bytes(size))" : "Mac'in temiz ✓"
+                self?.pill.title = worth ? L("Temizle", "Clean") + " · \(bytes(size))" : L("Mac'in temiz ✓", "Your Mac is clean ✓")
                 self?.pill.isEnabled = worth
             }
         }
@@ -63,13 +63,13 @@ final class FilesView: ListPanel {
 
     override func pillPressed() {
         pill.isEnabled = false
-        pill.title = "Temizleniyor…"
+        pill.title = L("Temizleniyor…", "Cleaning…")
         let apps = running()
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let cleaner = Cleaner(home: home)
             let freed = cleaner.clean(cleaner.targets(running: apps))
             DispatchQueue.main.async {
-                self?.pill.title = "\(bytes(freed)) temizlendi ✓"
+                self?.pill.title = L("\(bytes(freed)) temizlendi ✓", "\(bytes(freed)) cleaned ✓")
                 self?.onDiskChange?()
             }
         }
@@ -102,7 +102,7 @@ final class FilesView: ListPanel {
 
     private func scanFinished() {
         spinner.stopAnimation(nil)
-        if Self.files.isEmpty { status.stringValue = "50 MB'tan büyük dosya yok" }
+        if Self.files.isEmpty { status.stringValue = L("50 MB'tan büyük dosya yok", "No files larger than 50 MB") }
         table.reloadData()
     }
 
@@ -119,7 +119,7 @@ final class FilesView: ListPanel {
                 self.status.toolTip = error.localizedDescription
             } else {
                 let total = paths.reduce(0) { $0 + (sizes[$1] ?? 0) }
-                self.status.stringValue = "\(moved.count) öğe çöpe taşındı" + (total > 0 ? " · \(bytes(total))" : "")
+                self.status.stringValue = L("\(moved.count) öğe çöpe taşındı", "\(moved.count) item\(moved.count == 1 ? "" : "s") moved to Trash") + (total > 0 ? " · \(bytes(total))" : "")
             }
         }
     }

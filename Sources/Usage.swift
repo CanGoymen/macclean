@@ -20,9 +20,9 @@ final class UsageView: ListPanel {
 
     init(_ metric: Metric, origin: NSPoint, width: CGFloat, menu: @escaping () -> NSMenu) {
         self.metric = metric
-        heading = metric == .cpu ? "En çok işlemci kullananlar" : metric == .gpu ? "En çok ekran kartı kullananlar" : "En çok RAM kullananlar"
+        heading = metric == .cpu ? L("En çok işlemci kullananlar", "Top CPU users") : metric == .gpu ? L("En çok ekran kartı kullananlar", "Top GPU users") : L("En çok RAM kullananlar", "Top memory users")
         super.init(origin: origin, width: width, menu: menu,
-                   drop: DropZone("Kapatmak için buraya sürükle", type: Self.type), showsPill: false)
+                   drop: DropZone(L("Kapatmak için buraya sürükle", "Drag here to quit"), type: Self.type), showsPill: false)
         status.stringValue = heading
         drop.onDrop = { [weak self] info in
             self?.quit((info.draggingPasteboard.pasteboardItems ?? []).compactMap { $0.string(forType: Self.type) })
@@ -88,7 +88,8 @@ final class UsageView: ListPanel {
         let found = unused(top, busy: busy.pids)
         suggested = Set(found.map(\.key))
         showsPill = !found.isEmpty
-        pill.title = "Kullanılmayan \(found.count) uygulamayı kapat · \(text(found.reduce(0) { $0 + value($1) }))"
+        pill.title = L("Kullanılmayan \(found.count) uygulamayı kapat", "Quit \(found.count) unused app\(found.count == 1 ? "" : "s")")
+            + " · \(text(found.reduce(0) { $0 + value($1) }))"
     }
 
     /// Yalnızca gösterilenler kapatılır; arada kullanılmaya veya iş yapmaya başlayan atlanır.
@@ -102,8 +103,7 @@ final class UsageView: ListPanel {
     private func text(_ v: Double) -> String { 
         guard metric != .memory else { return bytes(Int64(v)) }
         // GPU payları çoğu zaman %1'in altındadır, küçük değerlerde ondalık gösterilir.
-        if metric == .gpu, v < 0.1 { return "%" + String(format: "%.1f", v * 100).replacingOccurrences(of: ".", with: ",") }
-        return "%\(Int((v * 100).rounded()))"
+        return percent(v, digits: metric == .gpu && v < 0.1 ? 1 : 0)
     }
 
     private func update(_ top: [Usage]) {
@@ -113,17 +113,20 @@ final class UsageView: ListPanel {
         for (key, c) in closing where !alive.contains(key) && !c.usage.pids.contains(where: { kill($0, 0) == 0 }) {
             closing[key] = nil
             closed = (closed.count + 1, closed.total + value(c.usage))
-            message = "\(closed.count == 1 ? c.usage.name : "\(closed.count) uygulama") kapandı · \(text(closed.total)) \(metric == .memory ? "açıldı" : metric == .cpu ? "CPU boşaldı" : "GPU boşaldı")"
+            let what = closed.count == 1 ? c.usage.name : L("\(closed.count) uygulama", "\(closed.count) apps")
+            let unit = metric == .memory ? "" : metric == .cpu ? " CPU" : " GPU"
+            message = L("\(what) kapandı · \(text(closed.total))\(unit) \(metric == .memory ? "açıldı" : "boşaldı")",
+                        "\(what) quit · \(text(closed.total))\(unit) freed")
         }
         if let stuck = closing.values.first(where: { Self.canForce($0.since) }) {
-            message = "\(stuck.usage.name) kapanmadı. Yeniden bırakırsan zorla kapanır"
+            message = L("\(stuck.usage.name) kapanmadı. Yeniden bırakırsan zorla kapanır", "\(stuck.usage.name) is still open. Drop it again to force quit")
         }
         let selected = Set(table.selectedRowIndexes.compactMap { items.indices.contains($0) ? items[$0].key : nil })
         suggest(top)
         items = top.filter { suggested.contains($0.key) } + top.filter { !suggested.contains($0.key) }
         table.reloadData()
         table.selectRowIndexes(IndexSet(items.indices.filter { selected.contains(items[$0].key) }), byExtendingSelection: false)
-        status.stringValue = message ?? (top.isEmpty && metric == .gpu ? "Şu an ekran kartını kullanan uygulama yok" : heading)
+        status.stringValue = message ?? (top.isEmpty && metric == .gpu ? L("Şu an ekran kartını kullanan uygulama yok", "No apps are using the GPU right now") : heading)
         status.toolTip = status.stringValue
     }
 
@@ -140,7 +143,7 @@ final class UsageView: ListPanel {
                 Processes.quit(u, force: false)
             }
             closing[u.key] = (u, Date())
-            message = "\(u.name) kapatılıyor…"
+            message = L("\(u.name) kapatılıyor…", "Quitting \(u.name)…")
         }
         status.stringValue = message ?? status.stringValue
         table.deselectAll(nil)
@@ -155,8 +158,8 @@ final class UsageView: ListPanel {
     override var count: Int { items.count }
     override func fill(_ cell: ItemCell, row: Int) {
         let u = items[row], tip = suggested.contains(u.key)
-        let detail = closing[u.key] != nil ? "kapatılıyor…" : tip ? SmartClean.ago(LastUsed.shared.idle(u.key))
-            : u.isApp ? (u.pids.count > 1 ? "\(u.pids.count) işlem" : "uygulama") : "komut satırı · \(u.pids.first ?? 0)"
+        let detail = closing[u.key] != nil ? L("kapatılıyor…", "quitting…") : tip ? SmartClean.ago(LastUsed.shared.idle(u.key))
+            : u.isApp ? (u.pids.count > 1 ? L("\(u.pids.count) işlem", "\(u.pids.count) processes") : L("uygulama", "app")) : L("komut satırı", "command line") + " · \(u.pids.first ?? 0)"
         cell.show(icon: appIcon(u.path), title: u.name, detail: detail, size: text(value(u)),
                   share: value(u) / max(0.0001, items.map(value).max() ?? 0), highlighted: tip)
         cell.onIgnore = !tip ? nil : { [weak self] in

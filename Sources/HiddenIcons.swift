@@ -93,7 +93,7 @@ struct HiddenIcon {
         }) {
             return HiddenIcon(element: c.element, name: owner.localizedName ?? "?", image: smallIcon(owner.icon))
         }
-        let name = c.texts.last ?? "Denetim Merkezi"
+        let name = c.texts.last ?? L("Denetim Merkezi", "Control Center")
         return HiddenIcon(element: c.element, name: name, image: symbol(c.texts) ?? smallIcon(c.app.icon))
     }
 

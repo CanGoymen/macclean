@@ -18,7 +18,7 @@ class ListPanel: NSView, NSTableViewDataSource, NSTableViewDelegate {
     init(origin: NSPoint, width: CGFloat, menu: @escaping () -> NSMenu, drop: DropZone, showsPill: Bool = true) {
         makeMenu = menu
         self.showsPill = showsPill
-        more = NSButton(image: NSImage(systemSymbolName: "ellipsis.circle", accessibilityDescription: "Menü")!, target: nil, action: nil)
+        more = NSButton(image: NSImage(systemSymbolName: "ellipsis.circle", accessibilityDescription: L("Menü", "Menu"))!, target: nil, action: nil)
         self.drop = drop
         pill = Pill("", tint: Palette.green, frame: NSRect(x: 0, y: 6, width: width, height: 36))
         super.init(frame: NSRect(origin: origin, size: NSSize(width: width, height: Self.height)))
@@ -133,7 +133,7 @@ final class ItemCell: NSTableCellView {
     private let title = label(12.5, .medium), detail = label(10, .regular, Palette.dim)
     private let size = label(12, .semibold)
     private var share = 0.0
-    private let ignore = NSButton(image: NSImage(systemSymbolName: "eye.slash", accessibilityDescription: "Bunu önerme")!, target: nil, action: nil)
+    private let ignore = NSButton(image: NSImage(systemSymbolName: "eye.slash", accessibilityDescription: L("Bunu önerme", "Don't suggest this"))!, target: nil, action: nil)
     /// Yalnızca önerilen satırlarda: bir daha önerilmesin.
     var onIgnore: (() -> Void)? { didSet { ignore.isHidden = onIgnore == nil; needsLayout = true } }
     override var isFlipped: Bool { true }
@@ -146,7 +146,7 @@ final class ItemCell: NSTableCellView {
         size.alignment = .right
         ignore.isBordered = false
         ignore.contentTintColor = Palette.dim
-        ignore.toolTip = "Bunu önerme"
+        ignore.toolTip = L("Bunu önerme", "Don't suggest this")
         ignore.target = self
         ignore.action = #selector(ignorePressed)
         ignore.isHidden = true

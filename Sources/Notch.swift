@@ -279,11 +279,11 @@ final class NotchView: NSView {
 final class PanelContent: NSView {
     var closePanel: (() -> Void)?
     // Beş eşit sütun: 60 genişlik, 11 aralık.
-    private let disk = Gauge("BOŞ ALAN", .disk, frame: NSRect(x: 18, y: 15, width: 60, height: 40))
+    private let disk = Gauge(L("BOŞ ALAN", "FREE"), .disk, frame: NSRect(x: 18, y: 15, width: 60, height: 40))
     private let cpu: Meter
     private let ram = Meter("RAM", .segments, count: 14, frame: NSRect(x: 231, y: 15, width: 60, height: 40))
     private let gpu = Meter("GPU", .segments, count: 14, frame: NSRect(x: 160, y: 15, width: 60, height: 40))
-    private let heat = Gauge("ISI", .thermometer, frame: NSRect(x: 302, y: 15, width: 60, height: 40))
+    private let heat = Gauge(L("ISI", "TEMP"), .thermometer, frame: NSRect(x: 302, y: 15, width: 60, height: 40))
     private let row = NSView(frame: NSRect(x: 18, y: 68, width: 344, height: 32))
     private let stats = Stats()
     enum List { case files, memory, cpu, gpu }
@@ -332,7 +332,7 @@ final class PanelContent: NSView {
         heat.isHidden = celsius == nil
         guard let celsius else { return }
         heat.show("\(Int(celsius.rounded()))°", level: (celsius - 20) / 80) // 20° boş, 100° dolu
-        heat.toolTip = "Çipin en sıcak noktası"
+        heat.toolTip = L("Çipin en sıcak noktası", "Hottest point of the chip")
     }
 
     private func readHeat() {
@@ -353,8 +353,8 @@ final class PanelContent: NSView {
         let now = Int64(v.volumeAvailableCapacity ?? 0)
         disk.show(short(free), level: 1 - Double(free) / Double(total))
         // Silinen dosyaları yerel Time Machine anlık görüntüsü bir süre daha tutabilir.
-        disk.toolTip = "Toplam \(bytes(Int64(total))), şu an fiilen boş \(bytes(now)). "
-            + "Aradaki farkı macOS yer gerektikçe açar."
+        disk.toolTip = L("Toplam \(bytes(Int64(total))), şu an fiilen boş \(bytes(now)). Aradaki farkı macOS yer gerektikçe açar.",
+                         "\(bytes(Int64(total))) total, \(bytes(now)) free right now. macOS frees the rest when it is needed.")
     }
 
     private func short(_ n: Int64) -> String {
@@ -366,10 +366,10 @@ final class PanelContent: NSView {
     private func showIcons() {
         guard HiddenIcon.allowed else {
             let n = HiddenIcon.count(notchMaxX: notchMaxX, menuBarY: menuBarY)
-            guard n > 0 else { return note("Çentiğin arkasında gizli ikon yok") }
-            let b = Pill("Çentikte kalan \(n) ikonu göster", tint: NSColor(white: 1, alpha: 0.16),
+            guard n > 0 else { return note(L("Çentiğin arkasında gizli ikon yok", "No icons hidden behind the notch")) }
+            let b = Pill(L("Çentikte kalan \(n) ikonu göster", "Show \(n) icon\(n == 1 ? "" : "s") hidden by the notch"), tint: NSColor(white: 1, alpha: 0.16),
                          frame: NSRect(x: 0, y: 2, width: row.frame.width, height: 26))
-            b.toolTip = "Erişilebilirlik izni gerekir"
+            b.toolTip = L("Erişilebilirlik izni gerekir", "Needs Accessibility permission")
             b.target = self
             b.action = #selector(askPermission)
             row.addSubview(b)
@@ -391,7 +391,7 @@ final class PanelContent: NSView {
     }
 
     func fill(_ icons: [HiddenIcon]) {
-        guard !icons.isEmpty else { return note("Çentiğin arkasında gizli ikon yok") }
+        guard !icons.isEmpty else { return note(L("Çentiğin arkasında gizli ikon yok", "No icons hidden behind the notch")) }
         let doc = IconRow(icons, minWidth: row.frame.width)
         doc.onPress = { [weak self] icon in
             self?.closePanel?() // açılan menünün üstünü örtmesin

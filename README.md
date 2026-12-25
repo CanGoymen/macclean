@@ -1,65 +1,68 @@
 <p align="center"><img src="docs/ikon.png" width="128" alt="MacClean"></p>
 <h1 align="center">MacClean</h1>
-<p align="center">MacBook'un çentiğinde yaşayan, ücretsiz ve küçük bir temizleyici.<br>
-<i>A tiny, free Mac cleaner that lives in your MacBook's notch. The interface is in Turkish.</i></p>
-<p align="center"><a href="https://github.com/CanGoymen/macclean/releases/latest"><b>⬇︎ DMG'yi indir</b></a></p>
+<p align="center">A tiny, free Mac cleaner that lives in your MacBook's notch.</p>
+<p align="center">English · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><a href="https://github.com/CanGoymen/macclean/releases/latest"><b>⬇︎ Download the DMG</b></a></p>
 
-<p align="center"><img src="docs/panel.png" width="500" alt="Çentikten açılan küçük panel"></p>
+<p align="center"><img src="docs/en/panel.png" width="500" alt="Small panel opened from the notch"></p>
 
-Fareyi çentiğe götür: siyah bölge aşağı inip büyür. Boş alanı, CPU, GPU ve RAM kullanımını, çip sıcaklığını ve
-çentiğin arkasında kalan menü çubuğu simgelerini gösterir. Uygulama kapalıyken yaklaşık 10 MB RAM kullanır.
+Move the pointer to the notch and it slides down and grows. You see free space, CPU, GPU and memory use, chip temperature,
+and the menu bar icons that are stuck behind the notch. While closed it uses about 10 MB of memory.
 
-| Büyük dosyalar | RAM, CPU ve GPU | Sürükle, bırak, kapansın |
+| Largest files | Memory, CPU and GPU | Drag, drop, quit |
 |---|---|---|
-| ![Büyük dosyalar](docs/dosyalar.png) | ![RAM listesi](docs/ram.png) | ![Süpürge](docs/surukle.png) |
+| ![Largest files](docs/en/files.png) | ![Memory list](docs/en/memory.png) | ![Broom](docs/en/drag.png) |
 
-<sub>Görüntüler örnek verilerle hazırlanmıştır.</sub>
+<sub>Screenshots use sample data.</sub>
 
-## Kurulum
+## Install
 
-1. [Son sürümden](https://github.com/CanGoymen/macclean/releases/latest) DMG'yi indir, MacClean'i Applications'a sürükle.
-2. Aç ve fareyi çentiğe götür. Menü çubuğunda ya da Dock'ta simgesi yoktur.
-3. Her açılışta gelsin istersen: panele tıkla, **⋯ > Girişte Başlat**.
+1. Download the DMG from the [latest release](https://github.com/CanGoymen/macclean/releases/latest) and drag MacClean to Applications.
+2. Open it and move the pointer to the notch. There is no Dock or menu bar icon.
+3. To start it with your Mac: click the panel, then **⋯ > Open at Login**.
 
-macOS 13 veya üstü, Apple Silicon ve Intel. Çentiği olmayan Mac'lerde ekranın üst ortasında durur.
+Requires macOS 13 or later, Apple Silicon or Intel. On Macs without a notch it sits at the top center of the screen.
 
-## Neler yapar
+The interface follows your Mac's language, English or Turkish. To change it for MacClean only: System Settings > General >
+Language & Region > Applications.
 
-- **Boş alana tıkla:** ev klasöründeki 50 MB üstü en büyük 50 dosya. Sürüklemeye başlayınca alttan çıkan süpürgeye
-  bırakılan dosya Çöp Sepeti'ne gider. Finder'dan çentiğe de dosya sürüklenebilir.
-- **Temizle:** uygulama önbelleklerini ve Xcode DerivedData'yı siler.
-- **RAM, CPU veya GPU'ya tıkla:** en çok kullanan uygulamalar. Süpürgeye bırakılan uygulama kapatılır.
-- **Kullanılmayanlar:** 1 saattir öne gelmeyen, 500 MB'tan çok RAM ya da en az %5 CPU/GPU kullanan uygulamaları önerir ve
-  tek düğmeyle kapatır.
-- **Gizli ikonlar:** çentiğin arkasında kalan menü çubuğu ikonlarını gösterir. Tıklayınca açılır, ⌘ ile sıralanır.
+## What it does
 
-## Neyi siler, neyi silmez
+- **Click free space:** the 50 largest files over 50 MB in your home folder. Start dragging one and a broom slides up; drop
+  the file on it to move it to Trash. You can also drag files from Finder to the notch.
+- **Clean:** deletes app caches and Xcode DerivedData.
+- **Click CPU, GPU or RAM:** the apps using the most. Drop an app on the broom to quit it.
+- **Unused apps:** suggests apps you have not used for an hour that take over 500 MB of memory, or at least 5% CPU or GPU, and
+  quits them with one button.
+- **Hidden icons:** shows menu bar icons that are behind the notch. Click to open them, ⌘-drag to reorder.
 
-- **Temizle kalıcı siler**, ama yalnızca `~/Library/Caches` altındaki tanınan uygulama önbelleklerini ve DerivedData'yı.
-  Açık uygulamalar, Apple önbellekleri ve tanınmayan klasörler atlanır. Liste: [Core.swift](Sources/Core.swift).
-- Dosyalar kalıcı silinmez, Çöp Sepeti'ne taşınır. Belgeler gibi ana klasörler ve sistem klasörleri korunur.
-- Uygulamalara önce normal kapanma isteği gider; kaydedilmemiş iş varsa sorabilirler. 5 saniyede kapanmayan uygulamayı
-  yeniden bırakmak zorla kapatır. Komut satırı işlemleri sormadan kapanır.
-- Hiçbir şey kendiliğinden silinmez veya kapatılmaz.
+## What it deletes, and what it doesn't
 
-## İzinler ve gizlilik
+- **Clean deletes permanently**, but only recognized app caches in `~/Library/Caches` and DerivedData. Running apps, Apple's
+  caches and unrecognized folders are skipped. The list is in [Core.swift](Sources/Core.swift).
+- Files are moved to Trash, never deleted. System folders and main folders such as Documents are protected.
+- Apps are asked to quit normally first, so they can prompt you about unsaved work. If an app is still open after 5 seconds,
+  dropping it again force quits it. Command line processes end without asking.
+- Nothing is deleted or quit on its own.
 
-MacClean ağa bağlanmaz ve veri toplamaz. İki izin de isteğe bağlıdır:
+## Permissions and privacy
 
-- **Erişilebilirlik:** gizli ikonları bulup tıklamak için.
-- **Ekran Kaydı:** gizli ikonların asıl simgelerini göstermek için, Sistem Ayarları'ndan verilir. Yalnızca o küçük
-  pencereler yakalanır, diske yazılmaz. İzin yoksa uygulama ikonları gösterilir.
+MacClean does not connect to the network or collect data. Both permissions are optional:
 
-Büyük dosyaları ararken macOS, Belgeler ve İndirilenler gibi klasörler için ayrıca izin sorabilir. GPU listesi ve sıcaklık
-Apple'ın belgelemediği arayüzlerden okunur; bir macOS güncellemesinden sonra çalışmayabilir.
+- **Accessibility:** to find and click the hidden icons.
+- **Screen Recording:** to show their real menu bar symbols. Turn it on in System Settings. Only those small icon windows are
+  captured, and nothing is written to disk. Without it you see app icons instead.
 
-## Kaynaktan derleme
+While looking for large files, macOS may also ask about folders such as Documents and Downloads. The GPU list and temperature
+come from interfaces Apple does not document, so a macOS update may break them.
 
-Bağımlılığı yoktur, Xcode komut satırı araçları yeterlidir.
+## Build from source
+
+No dependencies; the Xcode command line tools are enough. Code comments are in Turkish.
 
     ./build.sh      # build/MacClean.app
-    ./test.sh       # yalnızca geçici klasörde çalışır
+    ./test.sh       # runs only in a temporary folder
 
-Bu proje, iMobie'nin aynı adlı ürünüyle ilişkili değildir.
+Not affiliated with iMobie's product of the same name.
 
 [MIT](LICENSE)
