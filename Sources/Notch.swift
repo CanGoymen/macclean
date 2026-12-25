@@ -378,7 +378,15 @@ final class PanelContent: NSView {
         let x = notchMaxX, y = menuBarY
         HiddenIcon.queue.async { [weak self] in
             let found = HiddenIcon.find(notchMaxX: x, menuBarY: y)
-            DispatchQueue.main.async { self?.fill(found) }
+            DispatchQueue.main.async {
+                self?.fill(found)
+                guard !found.isEmpty, Glyphs.shouldAsk else { return }
+                // İkonlar bir an görülsün, sonra izin penceresi panelin arkasında kalmasın.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                    self?.closePanel?()
+                    Glyphs.askOnce()
+                }
+            }
         }
     }
 

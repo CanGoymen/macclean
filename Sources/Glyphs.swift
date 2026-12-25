@@ -8,6 +8,16 @@ enum Glyphs {
 
     static var allowed: Bool { CGPreflightScreenCaptureAccess() }
 
+    private static let askedKey = "ekranKaydiSoruldu"
+    /// İzin yoksa ve daha önce sorulmadıysa `true`: kullanıcı reddederse bir daha rahatsız edilmez.
+    static var shouldAsk: Bool { !allowed && !UserDefaults.standard.bool(forKey: askedKey) }
+    /// Sistem penceresini açar ve uygulamayı Ekran Kaydı listesine ekler.
+    static func askOnce() {
+        guard shouldAsk else { return }
+        UserDefaults.standard.set(true, forKey: askedKey)
+        CGRequestScreenCaptureAccess()
+    }
+
     static func capture(_ ids: [CGWindowID]) -> [CGWindowID: NSImage] {
         guard allowed, #available(macOS 14.0, *) else { return [:] }
         cache = cache.filter { ids.contains($0.key) && Date().timeIntervalSince($0.value.date) < 60 }

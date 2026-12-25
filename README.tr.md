@@ -50,7 +50,7 @@ Dil ve Bölge > Uygulamalar.
 MacClean ağa bağlanmaz ve veri toplamaz. İki izin de isteğe bağlıdır:
 
 - **Erişilebilirlik:** gizli ikonları bulup tıklamak için.
-- **Ekran Kaydı:** gizli ikonların asıl simgelerini göstermek için, Sistem Ayarları'ndan verilir. Yalnızca o küçük
+- **Ekran Kaydı:** gizli ikonların asıl simgelerini göstermek için. İlk kez gizli ikon bulununca bir defa sorulur. Yalnızca o küçük
   pencereler yakalanır, diske yazılmaz. İzin yoksa uygulama ikonları gösterilir.
 
 Büyük dosyaları ararken macOS, Belgeler ve İndirilenler gibi klasörler için ayrıca izin sorabilir. GPU listesi ve sıcaklık

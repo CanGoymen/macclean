@@ -50,7 +50,8 @@ Language & Region > Applications.
 MacClean does not connect to the network or collect data. Both permissions are optional:
 
 - **Accessibility:** to find and click the hidden icons.
-- **Screen Recording:** to show their real menu bar symbols. Turn it on in System Settings. Only those small icon windows are
+- **Screen Recording:** to show their real menu bar symbols. MacClean asks once, the first time it finds hidden
+  icons. Only those small icon windows are
   captured, and nothing is written to disk. Without it you see app icons instead.
 
 While looking for large files, macOS may also ask about folders such as Documents and Downloads. The GPU list and temperature
